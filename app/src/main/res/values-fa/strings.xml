@@ -1,0 +1,196 @@
+<resources>
+    <string name="app_name">TagSync</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">کتابخانه</string>
+    <string name="nav_audit">بررسی تگ‌ها</string>
+    <string name="nav_albums">آلبوم‌ها</string>
+
+    <!-- Language Selector -->
+    <string name="language_title">زبان برنامه</string>
+    <string name="language_description">زبان دلخواه رابط کاربری را انتخاب کنید</string>
+    <string name="language_system">پیش‌فرض سیستم</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی (Persian)</string>
+    <string name="language_button_cd">تغییر زبان</string>
+    <string name="dialog_close">بستن</string>
+    <string name="dialog_cancel">لغو</string>
+    <string name="dialog_apply">اعمال</string>
+
+    <!-- Filters -->
+    <string name="filter_all">همه</string>
+    <string name="filter_incomplete">نیازمند همگام‌سازی</string>
+    <string name="filter_unscanned">بررسی‌نشده</string>
+    <string name="filter_synced">همگام‌شده</string>
+    <string name="filter_missing_art">بدون کاور</string>
+    <string name="filter_chip_count">%1$s (%2$d)</string>
+
+    <!-- Status Pills -->
+    <string name="status_synced">همگام‌شده</string>
+    <string name="status_upgrades_count">%1$d ارتقا</string>
+    <string name="status_incomplete">ناقص</string>
+    <string name="status_unaudited">بررسی‌نشده</string>
+    <string name="status_no_match">بدون تطابق</string>
+    <string name="status_error">خطا</string>
+
+    <!-- Diff Reasons -->
+    <string name="diff_missing">ناموجود</string>
+    <string name="diff_less_detailed">جزئیات کمتر</string>
+    <string name="diff_different">متفاوت</string>
+    <string name="diff_matches">منطبق</string>
+
+    <!-- Tag Fields -->
+    <string name="field_title">عنوان</string>
+    <string name="field_artist">هنرمند</string>
+    <string name="field_album">آلبوم</string>
+    <string name="field_album_artist">هنرمند آلبوم</string>
+    <string name="field_year">تاریخ انتشار</string>
+    <string name="field_track_number">شماره قطعه</string>
+    <string name="field_total_tracks">تعداد قطعات</string>
+    <string name="field_disc_number">شماره دیسک</string>
+    <string name="field_total_discs">تعداد دیسک‌ها</string>
+    <string name="field_genre">سبک</string>
+    <string name="field_composer">آهنگساز</string>
+    <string name="field_publisher">ناشر</string>
+    <string name="field_isrc">کد ISRC</string>
+    <string name="field_cover_art">تصویر کاور</string>
+
+    <!-- Common / Components -->
+    <string name="unknown_artist">هنرمند ناشناس</string>
+    <string name="no_embedded_artwork_cd">بدون تصویر کاور داخلی</string>
+    <string name="cover_art_cd">کاور %1$s</string>
+    <string name="album_art_cd">تصویر آلبوم %1$s</string>
+    <string name="action_sync_upgraded_cd">همگام‌سازی تگ‌های ارتقایافته</string>
+    <string name="action_inspect_synced_cd">مشاهده تگ‌های همگام‌شده</string>
+    <string name="action_identify_server_cd">شناسایی از سرورهای متادیتا</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="missing_value">ناموجود</string>
+    <string name="none_value">ندارد</string>
+
+    <!-- Library Screen -->
+    <string name="library_health_eyebrow">وضعیت تگ‌های کتابخانه</string>
+    <string name="library_ready_to_scan">آماده اسکن</string>
+    <string name="library_tracks_indexed">%1$d قطعه فهرست‌شده</string>
+    <string name="stat_synced">همگام‌شده</string>
+    <string name="stat_incomplete">ناقص</string>
+    <string name="stat_unaudited">بررسی‌نشده</string>
+    <string name="action_scan_phone">اسکن گوشی</string>
+    <string name="action_scanning">در حال اسکن…</string>
+    <string name="action_folder">پوشه</string>
+    <string name="action_add_folder_cd">افزودن پوشه موسیقی</string>
+    <string name="action_identify_audit">شناسایی و بررسی</string>
+    <string name="action_auditing">در حال بررسی…</string>
+    <string name="action_sync_count">همگام‌سازی (%1$d)</string>
+    <string name="search_library_placeholder">جستجوی عنوان، هنرمند، آلبوم یا نام فایل</string>
+    <string name="clear_search_cd">پاک کردن جستجو</string>
+
+    <string name="permission_title">اتصال به موسیقی‌های گوشی</string>
+    <string name="permission_body">برای اینکه TagSync بتواند فایل‌های MP3، FLAC، M4A، WAV، AIFF، OGG، Opus، DSF، APE و سایر فرمت‌های صوتی شما را پیدا کند، تگ‌های آن‌ها را بررسی و ویرایش نماید یا با سرورها تطبیق دهد، دسترسی به کتابخانه صوتی را مجاز کنید یا مستقیماً یک پوشه موسیقی انتخاب نمایید.</string>
+    <string name="permission_grant_button">اجازه دسترسی صوتی</string>
+    <string name="permission_choose_folder">انتخاب پوشه</string>
+
+    <string name="operation_working">در حال انجام…</string>
+    <string name="operation_stop">توقف</string>
+
+    <string name="empty_filtered_title">هیچ قطعه‌ای با این فیلتر یافت نشد</string>
+    <string name="empty_scanning_title">در حال اسکن فایل‌های صوتی دستگاه…</string>
+    <string name="empty_no_tracks_title">هنوز فایل موسیقی فهرست نشده است</string>
+    <string name="empty_filtered_body">عبارت جستجو را پاک کنید یا فیلتر را روی «همه» بگذارید.</string>
+    <string name="empty_has_access_body">برای یافتن فایل‌های صوتی در MediaStore روی «اسکن گوشی» بزنید یا یک پوشه حاوی فایل‌های MP3، FLAC، M4A، WAV، AIFF، OGG، Opus، DSF یا APE انتخاب کنید.</string>
+    <string name="empty_no_access_body">برای شروع بررسی و همگام‌سازی تگ‌ها، دسترسی صوتی را در بالا فعال کنید یا یک پوشه موسیقی انتخاب نمایید.</string>
+    <string name="action_show_all_tracks">نمایش همه قطعات</string>
+    <string name="action_add_folder">افزودن پوشه</string>
+
+    <!-- Audit Queue Screen -->
+    <string name="audit_eyebrow">بررسی و همگام‌سازی تگ‌های سرور</string>
+    <string name="audit_header_upgrades">%1$d ارتقای تگ در %2$d آهنگ</string>
+    <string name="audit_header_default">صف مشخصات سرور</string>
+    <string name="audit_header_body">خواندن و نوشتن آفلاین تگ‌های ID3v2.3، FLAC Vorbis، MP4/M4A، WAV (RIFF INFO + ID3)، AIFF، OGG/Opus، DSF و APEv2، و همگام‌سازی با MusicBrainz، Cover Art Archive و iTunes هنگام اتصال به اینترنت.</string>
+    <string name="audit_supported_formats">فرمت‌ها: MP3 • FLAC • M4A/MP4 • WAV • AIFF • OGG • Opus • Speex • DSF • APE • WV • MPC • AAC</string>
+    <string name="action_identify_songs">شناسایی آهنگ‌ها</string>
+    <string name="action_sync_all_count">همگام‌سازی همه (%1$d)</string>
+    <string name="pref_embed_art_title">درج تصویر کاور هنگام همگام‌سازی</string>
+    <string name="pref_embed_art_subtitle">ذخیره کاور در بلوک APIC، تصویر FLAC/Ogg، MP4 covr یا APEv2</string>
+    <string name="pref_overwrite_title">جایگزینی تگ‌های با جزئیات کمتر</string>
+    <string name="pref_overwrite_subtitle">ارتقای تاریخ‌های ناقص، حروف کوچک/بزرگ و نام‌های کوتاه‌شده آلبوم</string>
+    <string name="pref_export_html_title">خروجی گزارش آفلاین HTML</string>
+    <string name="pref_export_html_subtitle">ذخیره فایل HTML مستقل و قابل باز کردن در مرورگر از وضعیت تگ‌های کتابخانه</string>
+    <string name="action_export">خروجی</string>
+    <string name="section_ready_to_sync">آماده همگام‌سازی (%1$d)</string>
+    <string name="section_needs_attention">بررسی‌نشده یا جستجوی دستی (%1$d)</string>
+    <string name="action_sync">همگام‌سازی</string>
+    <string name="action_inspect">بررسی</string>
+    <string name="audit_empty_no_tracks_title">ابتدا کتابخانه خود را اسکن کنید</string>
+    <string name="audit_empty_all_synced_title">تمام قطعات فهرست‌شده همگام هستند!</string>
+    <string name="audit_empty_no_tracks_body">برای اسکن فایل‌های موسیقی گوشی به بخش کتابخانه بروید.</string>
+    <string name="audit_empty_all_synced_body">تمام تگ‌های صوتی محلی با مشخصات تاییدشده سرور منطبق هستند.</string>
+
+    <!-- Albums Screen -->
+    <string name="albums_empty_title">هنوز آلبومی گروه‌بندی نشده است</string>
+    <string name="albums_empty_body">برای بررسی یکپارچگی آلبوم‌ها و شماره قطعات ناموجود، کتابخانه صوتی گوشی را اسکن کنید.</string>
+    <string name="albums_track_count">%1$d قطعه</string>
+    <string name="albums_collapse_cd">بستن فهرست قطعات آلبوم</string>
+    <string name="albums_expand_cd">باز کردن فهرست قطعات آلبوم</string>
+    <string name="albums_upgrades_ready">%1$d ارتقای تگ برای آلبوم آماده است</string>
+    <string name="albums_inconsistent_meta">ناهماهنگی در هنرمند آلبوم یا شماره‌گذاری قطعات</string>
+    <string name="action_audit_album">بررسی آلبوم</string>
+    <string name="action_sync_album">همگام‌سازی آلبوم</string>
+    <string name="action_edit">ویرایش</string>
+    <string name="albums_unsorted">دسته‌بندی‌نشده (%1$s)</string>
+    <string name="albums_single_unsorted">تک‌آهنگ / دسته‌بندی‌نشده (%1$s)</string>
+
+    <!-- Track Detail Screen -->
+    <string name="detail_back_cd">بازگشت به کتابخانه</string>
+    <string name="detail_search_servers_cd">جستجو در سرورهای متادیتا</string>
+    <string name="detail_identify">شناسایی</string>
+    <string name="detail_writing_tags">در حال ذخیره تگ‌ها…</string>
+    <string name="detail_replace_and_sync_count">جایگزینی و همگام‌سازی (%1$d)</string>
+    <string name="detail_save_current_tags">ذخیره تگ‌های فعلی</string>
+    <string name="detail_completeness">میزان تکمیل: %1$d%%</string>
+    <string name="detail_matched_source">تطبیق با %1$s (اطمینان %2$d%%)</string>
+    <string name="detail_mbid">شناسه MBID: %1$s…</string>
+    <string name="action_switch">تغییر</string>
+    <string name="detail_find_spec_cta">یافتن مشخصات در سرورهای متادیتا</string>
+    <string name="detail_spec_header">مقایسه مشخصات تگ‌ها</string>
+    <string name="action_select_all_upgrades">انتخاب همه ارتقاها</string>
+    <string name="detail_local_prefix">محلی: %1$s</string>
+    <string name="detail_server_prefix">سرور: %1$s</string>
+    <string name="detail_custom_prefix">سفارشی: %1$s</string>
+    <string name="detail_edit_field_cd">ویرایش %1$s</string>
+    <string name="detail_edit_dialog_title">ویرایش %1$s</string>
+    <string name="detail_sheet_title">نتایج سرورهای متادیتا</string>
+    <string name="detail_query_label">جستجوی هنرمند و نام قطعه</string>
+    <string name="action_search">جستجو</string>
+    <string name="detail_track_info">قطعه %1$s</string>
+    <string name="detail_embedded_cover">کاور داخلی</string>
+    <string name="detail_server_artwork_ready">کاور سرور آماده است</string>
+
+    <!-- ViewModel & Analyzer Messages -->
+    <string name="msg_grant_permission_first">ابتدا دسترسی به کتابخانه صوتی را مجاز کنید یا یک پوشه موسیقی انتخاب نمایید.</string>
+    <string name="msg_discovering_audio">در حال یافتن فایل‌های صوتی…</string>
+    <string name="msg_reading_tags_progress">در حال خواندن تگ %1$d از %2$d…</string>
+    <string name="msg_scan_failed">اسکن کتابخانه ناموفق بود.</string>
+    <string name="msg_no_music_found">هیچ فایل موسیقی در دستگاه یا پوشه‌های انتخاب‌شده یافت نشد.</string>
+    <string name="msg_indexed_count">%1$d فایل موسیقی فهرست و تگ‌های آن‌ها ارزیابی شد.</string>
+    <string name="msg_matched_upgrades">تطبیق با %1$s: %2$d ارتقای تگ آماده است</string>
+    <string name="msg_verified_up_to_date">تاییدشده با %1$s: تگ‌ها به‌روز هستند</string>
+    <string name="msg_no_confident_match">تطابق مطمئنی برای %1$s یافت نشد</string>
+    <string name="msg_all_already_audited">تمام قطعات قبلاً با سرورهای متادیتا بررسی شده‌اند.</string>
+    <string name="msg_connecting_servers">در حال اتصال به MusicBrainz و iTunes…</string>
+    <string name="msg_auditing_progress">بررسی %1$d/%2$d: %3$s</string>
+    <string name="msg_audit_complete">بررسی کامل شد: %1$d قطعه آماده ارتقای تگ است.</string>
+    <string name="msg_no_matched_upgrades">هیچ ارتقای تگ منطبقی برای همگام‌سازی وجود ندارد.</string>
+    <string name="msg_write_permission_declined">اجازه نوشتن داده نشد؛ فایل‌های صوتی تغییر نکردند.</string>
+    <string name="msg_writing_artwork">در حال ذخیره تگ‌ها و درج تصویر کاور…</string>
+    <string name="msg_syncing_progress">همگام‌سازی %1$d/%2$d: %3$s</string>
+    <string name="msg_permission_required_overwrite">برای بازنویسی فایل‌های انتخاب‌شده مجوز سیستم لازم است.</string>
+    <string name="msg_synced_success">%1$d قطعه با مشخصات سرور همگام‌سازی شد.</string>
+    <string name="msg_synced_partial">%1$d قطعه همگام شد (%2$d مورد ناموفق).</string>
+    <string name="msg_write_failed">ذخیره تگ‌ها در فایل‌های صوتی انتخاب‌شده انجام نشد.</string>
+    <string name="msg_no_recordings_found">هیچ رکورد منطبقی در سرورها یافت نشد.</string>
+    <string name="msg_server_reach_failed">اتصال به سرورهای متادیتا ناموفق بود.</string>
+    <string name="msg_loaded_spec_from">مشخصات از %1$s بارگذاری شد</string>
+    <string name="msg_export_html_success">گزارش آفلاین HTML با %1$d قطعه ذخیره شد.</string>
+    <string name="msg_export_html_empty">ابتدا کتابخانه خود را اسکن کنید و سپس خروجی HTML بگیرید.</string>
+    <string name="msg_export_html_failed">ذخیره فایل گزارش HTML انجام نشد.</string>
+</resources>

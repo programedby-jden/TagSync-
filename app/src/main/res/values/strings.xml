@@ -1,0 +1,196 @@
+<resources>
+    <string name="app_name">TagSync</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_audit">Tag Audit</string>
+    <string name="nav_albums">Albums</string>
+
+    <!-- Language Selector -->
+    <string name="language_title">Language</string>
+    <string name="language_description">Choose your preferred interface language</string>
+    <string name="language_system">System Default</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی (Persian)</string>
+    <string name="language_button_cd">Change language</string>
+    <string name="dialog_close">Close</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_apply">Apply</string>
+
+    <!-- Filters -->
+    <string name="filter_all">All</string>
+    <string name="filter_incomplete">Needs Sync</string>
+    <string name="filter_unscanned">Unaudited</string>
+    <string name="filter_synced">Synced</string>
+    <string name="filter_missing_art">No Art</string>
+    <string name="filter_chip_count">%1$s (%2$d)</string>
+
+    <!-- Status Pills -->
+    <string name="status_synced">SYNCED</string>
+    <string name="status_upgrades_count">%1$d UPGRADES</string>
+    <string name="status_incomplete">INCOMPLETE</string>
+    <string name="status_unaudited">UNAUDITED</string>
+    <string name="status_no_match">NO MATCH</string>
+    <string name="status_error">ERROR</string>
+
+    <!-- Diff Reasons -->
+    <string name="diff_missing">MISSING</string>
+    <string name="diff_less_detailed">LESS DETAILED</string>
+    <string name="diff_different">DIFFERENT</string>
+    <string name="diff_matches">MATCHES</string>
+
+    <!-- Tag Fields -->
+    <string name="field_title">Title</string>
+    <string name="field_artist">Artist</string>
+    <string name="field_album">Album</string>
+    <string name="field_album_artist">Album Artist</string>
+    <string name="field_year">Release Date</string>
+    <string name="field_track_number">Track #</string>
+    <string name="field_total_tracks">Total Tracks</string>
+    <string name="field_disc_number">Disc #</string>
+    <string name="field_total_discs">Total Discs</string>
+    <string name="field_genre">Genre</string>
+    <string name="field_composer">Composer</string>
+    <string name="field_publisher">Record Label</string>
+    <string name="field_isrc">ISRC</string>
+    <string name="field_cover_art">Cover Art</string>
+
+    <!-- Common / Components -->
+    <string name="unknown_artist">Unknown Artist</string>
+    <string name="no_embedded_artwork_cd">No embedded artwork</string>
+    <string name="cover_art_cd">%1$s cover art</string>
+    <string name="album_art_cd">%1$s artwork</string>
+    <string name="action_sync_upgraded_cd">Sync upgraded tags</string>
+    <string name="action_inspect_synced_cd">Inspect synced tags</string>
+    <string name="action_identify_server_cd">Identify on metadata servers</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="missing_value">Missing</string>
+    <string name="none_value">None</string>
+
+    <!-- Library Screen -->
+    <string name="library_health_eyebrow">LIBRARY TAG HEALTH</string>
+    <string name="library_ready_to_scan">Ready to Scan</string>
+    <string name="library_tracks_indexed">%1$d Tracks Indexed</string>
+    <string name="stat_synced">Synced</string>
+    <string name="stat_incomplete">Incomplete</string>
+    <string name="stat_unaudited">Unaudited</string>
+    <string name="action_scan_phone">Scan Phone</string>
+    <string name="action_scanning">Scanning…</string>
+    <string name="action_folder">Folder</string>
+    <string name="action_add_folder_cd">Add music folder</string>
+    <string name="action_identify_audit">Identify &amp; Audit</string>
+    <string name="action_auditing">Auditing…</string>
+    <string name="action_sync_count">Sync (%1$d)</string>
+    <string name="search_library_placeholder">Search title, artist, album, or filename</string>
+    <string name="clear_search_cd">Clear search</string>
+
+    <string name="permission_title">Connect Your Phone\'s Music</string>
+    <string name="permission_body">Allow audio library access so TagSync can locate your MP3, FLAC, M4A, WAV, AIFF, OGG, Opus, DSF, APE, and other audio files, inspect their tags, and match them with metadata servers — or choose a music folder directly.</string>
+    <string name="permission_grant_button">Grant Audio Access</string>
+    <string name="permission_choose_folder">Choose Folder</string>
+
+    <string name="operation_working">Working…</string>
+    <string name="operation_stop">Stop</string>
+
+    <string name="empty_filtered_title">No tracks match this filter</string>
+    <string name="empty_scanning_title">Scanning device audio…</string>
+    <string name="empty_no_tracks_title">No music files indexed yet</string>
+    <string name="empty_filtered_body">Try clearing your search query or switching to All tracks.</string>
+    <string name="empty_has_access_body">Tap Scan Phone to discover audio in MediaStore, or pick any folder containing MP3, FLAC, M4A, WAV, AIFF, OGG, Opus, DSF, or APE tracks.</string>
+    <string name="empty_no_access_body">Grant audio library permission above or pick a music folder to start inspecting and synchronizing tags.</string>
+    <string name="action_show_all_tracks">Show All Tracks</string>
+    <string name="action_add_folder">Add Folder</string>
+
+    <!-- Audit Queue Screen -->
+    <string name="audit_eyebrow">SERVER TAG AUDIT &amp; SYNC</string>
+    <string name="audit_header_upgrades">%1$d tag upgrades across %2$d songs</string>
+    <string name="audit_header_default">Server Specification Queue</string>
+    <string name="audit_header_body">Read &amp; write ID3v2.3, FLAC Vorbis, MP4/M4A, WAV (RIFF INFO + ID3), AIFF, OGG/Opus, DSF, and APEv2 tags offline, and sync against MusicBrainz, Cover Art Archive, and iTunes when online.</string>
+    <string name="audit_supported_formats">Formats: MP3 • FLAC • M4A/MP4 • WAV • AIFF • OGG • Opus • Speex • DSF • APE • WV • MPC • AAC</string>
+    <string name="action_identify_songs">Identify Songs</string>
+    <string name="action_sync_all_count">Sync All (%1$d)</string>
+    <string name="pref_embed_art_title">Embed Cover Art on Sync</string>
+    <string name="pref_embed_art_subtitle">Embed artwork into APIC, FLAC/Ogg picture, MP4 covr, or APEv2 items</string>
+    <string name="pref_overwrite_title">Replace Less Detailed Tags</string>
+    <string name="pref_overwrite_subtitle">Upgrade abbreviated dates, casing, and truncated album titles</string>
+    <string name="pref_export_html_title">Export Offline HTML Report</string>
+    <string name="pref_export_html_subtitle">Save a standalone browser-ready table of your library and tag health</string>
+    <string name="action_export">Export</string>
+    <string name="section_ready_to_sync">READY TO SYNCHRONIZE (%1$d)</string>
+    <string name="section_needs_attention">UNAUDITED OR MANUAL SEARCH (%1$d)</string>
+    <string name="action_sync">Sync</string>
+    <string name="action_inspect">Inspect</string>
+    <string name="audit_empty_no_tracks_title">Scan your library first</string>
+    <string name="audit_empty_all_synced_title">Every indexed track is synchronized!</string>
+    <string name="audit_empty_no_tracks_body">Head to the Library tab to scan your phone\'s music files.</string>
+    <string name="audit_empty_all_synced_body">All local audio tags match their verified server specifications.</string>
+
+    <!-- Albums Screen -->
+    <string name="albums_empty_title">No Albums Grouped Yet</string>
+    <string name="albums_empty_body">Scan your phone\'s audio library to inspect album-level consistency and missing track numbers.</string>
+    <string name="albums_track_count">%1$d tracks</string>
+    <string name="albums_collapse_cd">Collapse album tracks</string>
+    <string name="albums_expand_cd">Expand album tracks</string>
+    <string name="albums_upgrades_ready">%1$d album tag upgrades ready</string>
+    <string name="albums_inconsistent_meta">Inconsistent album artist or track numbering</string>
+    <string name="action_audit_album">Audit Album</string>
+    <string name="action_sync_album">Sync Album</string>
+    <string name="action_edit">Edit</string>
+    <string name="albums_unsorted">Unsorted (%1$s)</string>
+    <string name="albums_single_unsorted">Single / Unsorted (%1$s)</string>
+
+    <!-- Track Detail Screen -->
+    <string name="detail_back_cd">Back to library</string>
+    <string name="detail_search_servers_cd">Search metadata servers</string>
+    <string name="detail_identify">Identify</string>
+    <string name="detail_writing_tags">Writing Tags…</string>
+    <string name="detail_replace_and_sync_count">Replace &amp; Sync (%1$d)</string>
+    <string name="detail_save_current_tags">Save Current Tags</string>
+    <string name="detail_completeness">Completeness: %1$d%%</string>
+    <string name="detail_matched_source">Matched: %1$s (%2$d%% confidence)</string>
+    <string name="detail_mbid">MBID: %1$s…</string>
+    <string name="action_switch">Switch</string>
+    <string name="detail_find_spec_cta">Find Specification on Metadata Servers</string>
+    <string name="detail_spec_header">TAG SPECIFICATION COMPARISON</string>
+    <string name="action_select_all_upgrades">Select All Upgrades</string>
+    <string name="detail_local_prefix">Local: %1$s</string>
+    <string name="detail_server_prefix">Server: %1$s</string>
+    <string name="detail_custom_prefix">Custom: %1$s</string>
+    <string name="detail_edit_field_cd">Edit %1$s</string>
+    <string name="detail_edit_dialog_title">Edit %1$s</string>
+    <string name="detail_sheet_title">Metadata Server Matches</string>
+    <string name="detail_query_label">Artist &amp; Track Query</string>
+    <string name="action_search">Search</string>
+    <string name="detail_track_info">Track %1$s</string>
+    <string name="detail_embedded_cover">Embedded Cover</string>
+    <string name="detail_server_artwork_ready">Server Artwork Ready</string>
+
+    <!-- ViewModel & Analyzer Messages -->
+    <string name="msg_grant_permission_first">Grant audio library access or choose a music folder first.</string>
+    <string name="msg_discovering_audio">Discovering audio files…</string>
+    <string name="msg_reading_tags_progress">Reading tags %1$d of %2$d…</string>
+    <string name="msg_scan_failed">Failed to scan library.</string>
+    <string name="msg_no_music_found">No music files found on device or selected folders.</string>
+    <string name="msg_indexed_count">Indexed %1$d music file(s) and evaluated tags.</string>
+    <string name="msg_matched_upgrades">Matched %1$s: %2$d tag upgrades ready</string>
+    <string name="msg_verified_up_to_date">Verified against %1$s: tags up to date</string>
+    <string name="msg_no_confident_match">No confident match found for %1$s</string>
+    <string name="msg_all_already_audited">All tracks have already been audited against metadata servers.</string>
+    <string name="msg_connecting_servers">Connecting to MusicBrainz &amp; iTunes…</string>
+    <string name="msg_auditing_progress">Auditing %1$d/%2$d: %3$s</string>
+    <string name="msg_audit_complete">Audit complete: %1$d track(s) ready for tag upgrade.</string>
+    <string name="msg_no_matched_upgrades">No matched tag upgrades waiting to sync.</string>
+    <string name="msg_write_permission_declined">Write permission declined; audio files were not modified.</string>
+    <string name="msg_writing_artwork">Writing tags &amp; embedding artwork…</string>
+    <string name="msg_syncing_progress">Syncing %1$d/%2$d: %3$s</string>
+    <string name="msg_permission_required_overwrite">System permission required to overwrite selected files.</string>
+    <string name="msg_synced_success">Synchronized %1$d track(s) with server specifications.</string>
+    <string name="msg_synced_partial">Synced %1$d track(s) (%2$d failed).</string>
+    <string name="msg_write_failed">Could not write tags to the selected audio file(s).</string>
+    <string name="msg_no_recordings_found">No matching recordings found on servers.</string>
+    <string name="msg_server_reach_failed">Failed to reach metadata servers.</string>
+    <string name="msg_loaded_spec_from">Loaded specification from %1$s</string>
+    <string name="msg_export_html_success">Saved offline HTML report with %1$d track(s).</string>
+    <string name="msg_export_html_empty">Scan your library first before exporting an HTML report.</string>
+    <string name="msg_export_html_failed">Could not save HTML report file.</string>
+</resources>

@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TagSync — Offline Universal Music Tag Manager</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --surface: #111625;
+      --card: #171d30;
+      --card-hi: #202841;
+      --border: #2b3554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #2dd4bf;
+      --primary-dark: #042f2e;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --coral: #fb7185;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #17213d 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Vazirmatn, Tahoma, sans-serif;
+      min-height: 100vh;
+    }
+    .app { max-width: 1120px; margin: 0 auto; padding: 18px 16px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; border-radius: 18px;
+      background: rgba(17,22,37,0.92); border: 1px solid var(--border);
+      backdrop-filter: blur(10px); position: sticky; top: 12px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--amber));
+      display: grid; place-items: center; color: #0b0e17; font-weight: 800; font-size: 18px;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      border: 1px solid var(--border); background: var(--card-hi); color: var(--text);
+      padding: 9px 14px; border-radius: 11px; font-weight: 600; font-size: 13px;
+      cursor: pointer; transition: 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.primary { background: var(--primary); color: var(--primary-dark); border-color: var(--primary); }
+    button.amber { background: var(--amber); color: #2e1a00; border-color: var(--amber); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hero {
+      margin-top: 16px; padding: 20px; border-radius: 20px;
+      background: linear-gradient(145deg, rgba(45,212,191,0.12), rgba(17,22,37,0.96) 55%);
+      border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+    }
+    @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+    .drop {
+      margin-top: 14px; padding: 28px 16px; text-align: center;
+      border: 2px dashed var(--border); border-radius: 16px;
+      background: rgba(23,29,48,0.55); transition: 0.2s;
+    }
+    .drop.over { border-color: var(--primary); background: rgba(45,212,191,0.08); }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .stat {
+      padding: 10px 14px; border-radius: 12px; background: var(--card);
+      border: 1px solid var(--border); min-width: 110px;
+    }
+    .stat b { display: block; font-size: 20px; color: var(--primary); }
+    .stat span { font-size: 11px; color: var(--muted); }
+    .formats {
+      margin-top: 10px; font-size: 11px; color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+    input[type="text"], input[type="search"] {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; width: 100%;
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 200px; }
+    .list { margin-top: 14px; display: grid; gap: 10px; }
+    .track {
+      display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center;
+      padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+    }
+    @media (max-width: 640px) { .track { grid-template-columns: 48px 1fr; } .track-actions { grid-column: 1 / -1; } }
+    .cover {
+      width: 58px; height: 58px; border-radius: 10px; background: #1e2640;
+      object-fit: cover; display: grid; place-items: center; color: var(--muted); font-size: 11px;
+      border: 1px solid var(--border);
+    }
+    .title { font-weight: 700; font-size: 15px; }
+    .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+    .badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      border: 1px solid transparent;
+    }
+    .b-fmt { background: var(--card-hi); color: var(--muted); border-color: var(--border); }
+    .b-ok { background: rgba(16,185,129,0.16); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .b-warn { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .b-bad { background: rgba(251,113,133,0.16); color: var(--coral); border-color: rgba(251,113,133,0.35); }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 90vh; overflow: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .cand {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); cursor: pointer; margin-top: 6px;
+    }
+    .cand:hover { border-color: var(--primary); }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--card-hi); border: 1px solid var(--primary); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 80;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">TS</div>
+      <div>
+        <h1 data-i18n="appTitle">TagSync Offline Studio</h1>
+        <div class="sub" data-i18n="appSub">Universal Music Tag Reader, Editor &amp; Synchronizer (EN / فارسی)</div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="langBtn" type="button">فارسی</button>
+      <button id="auditAllBtn" class="amber" type="button" data-i18n="auditAll" disabled>Audit Online</button>
+      <button id="exportAllBtn" class="primary" type="button" data-i18n="exportReport" disabled>Export HTML Report</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="sub" data-i18n="heroEyebrow">100% LOCAL &amp; OFFLINE BINARY TAG ENGINE</div>
+      <h2 style="margin:6px 0 4px" id="heroHeading">Ready to inspect your music files</h2>
+      <div class="formats">MP3 · MP2 · FLAC · M4A · MP4 · M4B · ALAC · WAV · AIFF · OGG · OPUS · SPX · DSF · APE · WV · MPC · AAC · ID3v1/v2 · APEv2</div>
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span data-i18n="stTotal">Tracks</span></div>
+        <div class="stat"><b id="stAvg">0%</b><span data-i18n="stAvg">Avg Health</span></div>
+        <div class="stat"><b id="stReady">0</b><span data-i18n="stReady">Ready to Fix</span></div>
+        <div class="stat"><b id="stSaved">0</b><span data-i18n="stSaved">Saved</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <label class="btn primary" style="margin:0;cursor:pointer">
+        <span data-i18n="addFiles">Add Audio Files</span>
+        <input id="fileInput" type="file" multiple accept="audio/*,.mp3,.flac,.m4a,.mp4,.m4b,.wav,.aif,.aiff,.ogg,.oga,.opus,.spx,.ape,.wv,.mpc,.dsf,.aac,.tta,.wma" hidden />
+      </label>
+      <label class="btn" style="margin:0;cursor:pointer">
+        <span data-i18n="addFolder">Add Folder</span>
+        <input id="folderInput" type="file" webkitdirectory multiple hidden />
+      </label>
+    </div>
+  </section>
+
+  <div id="dropZone" class="drop">
+    <strong data-i18n="dropTitle">Drop music files here</strong>
+    <div class="sub" style="margin-top:6px" data-i18n="dropSub">Files are parsed locally in your browser with zero uploads. Supports editing tags &amp; downloading fixed files offline.</div>
+  </div>
+
+  <div class="toolbar">
+    <input id="searchInput" type="search" placeholder="Search title, artist, album, format…" />
+    <button id="clearBtn" type="button" data-i18n="clearList">Clear</button>
+  </div>
+
+  <div id="trackList" class="list"></div>
+</div>
+
+<!-- Track Editor Modal -->
+<div id="editorBg" class="modal-bg">
+  <div class="modal">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div>
+        <h3 style="margin:0" id="edHeader">Edit Track Tags</h3>
+        <div class="sub" id="edFileMeta"></div>
+      </div>
+      <button id="edClose" type="button" data-i18n="close">Close</button>
+    </div>
+    <div class="grid2" id="edFields"></div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div class="row">
+        <button id="edSearchBtn" type="button" data-i18n="searchServers">Lookup MusicBrainz / iTunes</button>
+        <label class="btn" style="margin:0;cursor:pointer">
+          <span data-i18n="replaceCover">Set Cover Art</span>
+          <input id="edCoverInput" type="file" accept="image/jpeg,image/png" hidden />
+        </label>
+      </div>
+      <button id="edSaveBtn" class="primary" type="button" data-i18n="saveDownload">Write Tags &amp; Download</button>
+    </div>
+    <div id="edCandidates" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  const I18N = {
+    en: {
+      appTitle: "TagSync Offline Studio",
+      appSub: "Universal Music Tag Reader, Editor & Synchronizer (EN / فارسی)",
+      auditAll: "Audit Online",
+      exportReport: "Export HTML Report",
+      heroEyebrow: "100% LOCAL & OFFLINE BINARY TAG ENGINE",
+      addFiles: "Add Audio Files",
+      addFolder: "Add Folder",
+      dropTitle: "Drop music files here",
+      dropSub: "Files are parsed locally in your browser with zero uploads. Edit tags & download fixed audio files offline.",
+      stTotal: "Tracks",
+      stAvg: "Avg Health",
+      stReady: "Need Tags",
+      stSaved: "Saved",
+      clearList: "Clear",
+      close: "Close",
+      searchServers: "Lookup MusicBrainz / iTunes",
+      replaceCover: "Set Cover Art",
+      saveDownload: "Write Tags & Download",
+      edit: "Edit & Fix",
+      ready: "Ready to inspect your music files",
+      indexed: (n) => `${n} audio file(s) loaded`,
+      searchPh: "Search title, artist, album, format…",
+      noMatch: "No online match found.",
+      searching: "Searching MusicBrainz & iTunes…",
+      savedMsg: (n) => `Saved updated tags into ${n}`,
+      fields: {
+        title: "Title", artist: "Artist", album: "Album", albumArtist: "Album Artist",
+        year: "Release Date", trackNumber: "Track #", totalTracks: "Total Tracks",
+        discNumber: "Disc #", totalDiscs: "Total Discs", genre: "Genre",
+        composer: "Composer", publisher: "Label / Publisher", isrc: "ISRC", comment: "Comment"
+      }
+    },
+    fa: {
+      appTitle: "استودیو آفلاین TagSync",
+      appSub: "خواندن، ویرایش و همگام‌سازی جهانی تگ‌های موسیقی",
+      auditAll: "بررسی آنلاین",
+      exportReport: "خروجی گزارش HTML",
+      heroEyebrow: "موتور باینری ۱۰۰٪ محلی و آفلاین",
+      addFiles: "افزودن فایل صوتی",
+      addFolder: "افزودن پوشه",
+      dropTitle: "فایل‌های موسیقی را اینجا رها کنید",
+      dropSub: "فایل‌ها بدون آپلود و کاملاً محلی در مرورگر پردازش می‌شوند. تگ‌ها را ویرایش و فایل اصلاح‌شده را دانلود کنید.",
+      stTotal: "قطعات",
+      stAvg: "میانگین تکمیل",
+      stReady: "نیازمند اصلاح",
+      stSaved: "ذخیره‌شده",
+      clearList: "پاک کردن",
+      close: "بستن",
+      searchServers: "جستجو در MusicBrainz / iTunes",
+      replaceCover: "تنظیم کاور",
+      saveDownload: "ذخیره تگ و دانلود",
+      edit: "ویرایش و اصلاح",
+      ready: "آماده بررسی فایل‌های موسیقی شما",
+      indexed: (n) => `${n} فایل صوتی بارگذاری شد`,
+      searchPh: "جستجوی عنوان، هنرمند، آلبوم یا فرمت…",
+      noMatch: "نتیجه‌ای در سرورها یافت نشد.",
+      searching: "در حال جستجو در MusicBrainz و iTunes…",
+      savedMsg: (n) => `تگ‌های اصلاح‌شده در ${n} ذخیره شد`,
+      fields: {
+        title: "عنوان", artist: "هنرمند", album: "آلبوم", albumArtist: "هنرمند آلبوم",
+        year: "تاریخ انتشار", trackNumber: "شماره قطعه", totalTracks: "تعداد قطعات",
+        discNumber: "شماره دیسک", totalDiscs: "تعداد دیسک‌ها", genre: "سبک",
+        composer: "آهنگساز", publisher: "ناشر", isrc: "کد ISRC", comment: "توضیحات"
+      }
+    }
+  };
+
+  const FIELD_KEYS = ["title","artist","album","albumArtist","year","trackNumber","totalTracks","discNumber","totalDiscs","genre","composer","publisher","isrc","comment"];
+  const ID3_GENRES = ["Blues","Classic Rock","Country","Dance","Disco","Funk","Grunge","Hip-Hop","Jazz","Metal","New Age","Oldies","Other","Pop","R&B","Rap","Reggae","Rock","Techno","Industrial","Alternative","Ska","Death Metal","Pranks","Soundtrack","Euro-Techno","Ambient","Trip-Hop","Vocal","Jazz+Funk","Fusion","Trance","Classical","Instrumental","Acid","House","Game","Sound Clip","Gospel","Noise","AlternRock","Bass","Soul","Punk","Space","Meditative","Instrumental Pop","Instrumental Rock","Ethnic","Gothic","Darkwave","Techno-Industrial","Electronic","Pop-Folk","Eurodance","Dream","Southern Rock","Comedy","Cult","Gangsta","Top 40","Christian Rap","Pop/Funk","Jungle","Native American","Cabaret","New Wave","Psychedelic","Rave","Showtunes","Trailer","Lo-Fi","Tribal","Acid Punk","Acid Jazz","Polka","Retro","Musical","Rock & Roll","Hard Rock","Folk","Folk-Rock","National Folk","Swing","Fast Fusion","Bebop","Latin","Revival","Celtic","Bluegrass","Avantgarde","Gothic Rock","Progressive Rock","Psychedelic Rock","Symphonic Rock","Slow Rock","Big Band","Chorus","Easy Listening","Acoustic","Humour","Speech","Chanson","Opera","Chamber Music","Sonata","Symphony"];
+
+  const encUtf8 = new TextEncoder();
+  const decUtf8 = new TextDecoder("utf-8", { fatal: false });
+  const decLatin = new TextDecoder("iso-8859-1");
+  const decUtf16 = new TextDecoder("utf-16");
+  const decUtf16Be = new TextDecoder("utf-16be");
+
+  let lang = "en";
+  let tracks = [];
+  let savedCount = 0;
+  let activeId = null;
+  let pendingCover = null;
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._tm); toast._tm = setTimeout(() => t.classList.remove("show"), 3200);
+  };
+  const emptyTags = () => ({ title:"",artist:"",album:"",albumArtist:"",year:"",trackNumber:"",totalTracks:"",discNumber:"",totalDiscs:"",genre:"",composer:"",publisher:"",isrc:"",comment:"",tagFormat:"Unknown",artBytes:null,artMime:"image/jpeg" });
+  const readSynchsafe = (b, o) => ((b[o]&127)<<21)|((b[o+1]&127)<<14)|((b[o+2]&127)<<7)|(b[o+3]&127);
+  const writeSynchsafe = (v, b, o) => { b[o]=(v>>>21)&127; b[o+1]=(v>>>14)&127; b[o+2]=(v>>>7)&127; b[o+3]=v&127; };
+  const concatBytes = (arrs) => {
+    const total = arrs.reduce((s, a) => s + a.length, 0);
+    const out = new Uint8Array(total); let p = 0;
+    for (const a of arrs) { out.set(a, p); p += a.length; }
+    return out;
+  };
+  const asciiBytes = (s) => Uint8Array.from(s, c => c.charCodeAt(0) & 0xFF);
+  const u32be = (v) => new Uint8Array([(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255]);
+  const u32le = (v) => new Uint8Array([v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]);
+  const getU32be = (dv, o) => dv.getUint32(o, false);
+  const getU32le = (dv, o) => dv.getUint32(o, true);
+  const parseSlash = (s) => { const p = (s||"").split("/"); return [(p[0]||"").trim(), (p[1]||"").trim()]; };
+
+  // ---------- Magic-byte format detection ----------
+  function detectFormat(u8, name) {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    const s4 = u8.length >= 4 ? decLatin.decode(u8.subarray(0, 4)) : "";
+    const s8 = u8.length >= 12 ? decLatin.decode(u8.subarray(8, 12)) : "";
+    if (s4 === "fLaC") return "FLAC";
+    if ((s4 === "RIFF" || s4 === "RF64") && s8 === "WAVE") return "WAV";
+    if (s4 === "FORM" && (s8 === "AIFF" || s8 === "AIFC")) return "AIFF";
+    if (s4 === "OggS") {
+      const h = decLatin.decode(u8.subarray(0, Math.min(96, u8.length)));
+      if (h.includes("OpusHead") || ext === "opus") return "OPUS";
+      if (h.includes("Speex") || ext === "spx") return "SPEEX";
+      return "OGG";
+    }
+    if (s4 === "DSD ") return "DSF";
+    if (u8.length >= 8 && decLatin.decode(u8.subarray(4, 8)) === "ftyp") return "MP4";
+    if (s4.startsWith("ID3")) return ext === "aac" ? "AAC" : "MP3";
+    if (s4 === "MAC " || s4 === "wvpk" || s4 === "MPCK" || s4.startsWith("MP+")) return "APE";
+    if (["mp3","mp2","mp1"].includes(ext)) return "MP3";
+    if (ext === "flac") return "FLAC";
+    if (["m4a","mp4","m4b","m4p","alac"].includes(ext)) return "MP4";
+    if (["wav","wave"].includes(ext)) return "WAV";
+    if (["aif","aiff","aifc"].includes(ext)) return "AIFF";
+    if (["opus"].includes(ext)) return "OPUS";
+    if (["ogg","oga"].includes(ext)) return "OGG";
+    if (ext === "dsf") return "DSF";
+    if (ext === "aac") return "AAC";
+    return "APE";
+  }
+
+  // ---------- ID3v2.2/2.3/2.4 reader & ID3v2.3 writer ----------
+  function decodeId3Text(payload) {
+    if (!payload.length) return "";
+    const enc = payload[0], data = payload.subarray(1);
+    const str = enc === 1 ? decUtf16.decode(data) : enc === 2 ? decUtf16Be.decode(data) : enc === 3 ? decUtf8.decode(data) : decLatin.decode(data);
+    return str.replace(/\0/g, "").trim();
+  }
+  function findNull(arr, start, utf16) {
+    if (utf16) { for (let i = start; i + 1 < arr.length; i += 2) if (!arr[i] && !arr[i+1]) return i; }
+    else { for (let i = start; i < arr.length; i++) if (!arr[i]) return i; }
+    return arr.length;
+  }
+  function readId3v2(u8) {
+    if (u8.length < 10 || u8[0]!==73 || u8[1]!==68 || u8[2]!==51) return null;
+    const ver = u8[3], size = readSynchsafe(u8, 6);
+    if (size <= 0 || 10 + size > u8.length) return null;
+    const body = u8.subarray(10, 10 + size), dv = new DataView(body.buffer, body.byteOffset, body.byteLength);
+    const t = emptyTags(); t.tagFormat = `ID3v2.${ver}`;
+    let o = 0;
+    while (o < body.length && body[o] !== 0) {
+      if (ver === 2) {
+        if (o + 6 > body.length) break;
+        const id = decLatin.decode(body.subarray(o, o + 3));
+        const sz = (body[o+3]<<16)|(body[o+4]<<8)|body[o+5]; o += 6;
+        if (sz <= 0 || o + sz > body.length) break;
+        const p = body.subarray(o, o + sz); o += sz;
+        if (id==="TT2") t.title=decodeId3Text(p); else if (id==="TP1") t.artist=decodeId3Text(p);
+        else if (id==="TAL") t.album=decodeId3Text(p); else if (id==="TP2") t.albumArtist=decodeId3Text(p);
+        else if (id==="TYE") t.year=decodeId3Text(p); else if (id==="TCM") t.composer=decodeId3Text(p);
+        else if (id==="TCO") t.genre=decodeId3Text(p);
+        else if (id==="TRK") [t.trackNumber,t.totalTracks]=parseSlash(decodeId3Text(p));
+        else if (id==="TPA") [t.discNumber,t.totalDiscs]=parseSlash(decodeId3Text(p));
+      } else {
+        if (o + 10 > body.length) break;
+        const id = decLatin.decode(body.subarray(o, o + 4));
+        if (!/^[A-Z0-9]{4}$/.test(id)) break;
+        const sz = ver >= 4 ? readSynchsafe(body, o + 4) : dv.getUint32(o + 4, false); o += 10;
+        if (sz <= 0 || o + sz > body.length) break;
+        const p = body.subarray(o, o + sz); o += sz;
+        if (id==="TIT2") t.title=decodeId3Text(p); else if (id==="TPE1") t.artist=decodeId3Text(p);
+        else if (id==="TALB") t.album=decodeId3Text(p); else if (id==="TPE2") t.albumArtist=decodeId3Text(p);
+        else if (id==="TYER" && !t.year) t.year=decodeId3Text(p); else if (id==="TDRC") t.year=decodeId3Text(p);
+        else if (id==="TCOM") t.composer=decodeId3Text(p); else if (id==="TPUB") t.publisher=decodeId3Text(p);
+        else if (id==="TSRC") t.isrc=decodeId3Text(p); else if (id==="TCON") t.genre=decodeId3Text(p).replace(/^\((\d+)\)$/, (_, i) => ID3_GENRES[+i] || "");
+        else if (id==="TRCK") [t.trackNumber,t.totalTracks]=parseSlash(decodeId3Text(p));
+        else if (id==="TPOS") [t.discNumber,t.totalDiscs]=parseSlash(decodeId3Text(p));
+        else if (id==="COMM" && p.length > 5) {
+          const utf16 = p[0]===1||p[0]===2, sep = findNull(p, 4, utf16), st = sep + (utf16?2:1);
+          if (st < p.length) t.comment = decodeId3Text(concatBytes([[p[0]], p.subarray(st)]));
+        } else if (id==="APIC" && p.length > 4 && !t.artBytes) {
+          const utf16 = p[0]===1||p[0]===2, mEnd = findNull(p, 1, false);
+          t.artMime = decLatin.decode(p.subarray(1, mEnd)) || "image/jpeg";
+          const dStart = mEnd + 2, dEnd = findNull(p, dStart, utf16), imgStart = dEnd + (utf16?2:1);
+          if (imgStart < p.length) t.artBytes = p.slice(imgStart);
+        }
+      }
+    }
+    return t;
+  }
+  function encodeUtf16LeBom(str) {
+    const out = new Uint8Array(2 + str.length * 2); out[0]=0xFF; out[1]=0xFE;
+    for (let i=0;i<str.length;i++) { const c=str.charCodeAt(i); out[2+i*2]=c&255; out[3+i*2]=(c>>>8)&255; }
+    return out;
+  }
+  function id3TextFrame(id, val) {
+    const txt = encodeUtf16LeBom(val);
+    return concatBytes([asciiBytes(id), u32be(1 + txt.length), [0,0,1], txt]);
+  }
+  function buildId3v23(tags, pad = 256) {
+    const parts = [];
+    const add = (id, v) => { if (v && v.trim()) parts.push(id3TextFrame(id, v.trim())); };
+    add("TIT2", tags.title); add("TPE1", tags.artist); add("TALB", tags.album); add("TPE2", tags.albumArtist);
+    if (tags.trackNumber) add("TRCK", tags.totalTracks ? `${tags.trackNumber}/${tags.totalTracks}` : tags.trackNumber);
+    if (tags.discNumber) add("TPOS", tags.totalDiscs ? `${tags.discNumber}/${tags.totalDiscs}` : tags.discNumber);
+    if (tags.year) add("TYER", tags.year.slice(0,4));
+    add("TCON", tags.genre); add("TCOM", tags.composer); add("TPUB", tags.publisher); add("TSRC", tags.isrc);
+    if (tags.comment) {
+      const txt = encodeUtf16LeBom(tags.comment);
+      parts.push(concatBytes([asciiBytes("COMM"), u32be(10 + txt.length), [0,0,1], asciiBytes("eng"), [0xFF,0xFE,0,0], txt]));
+    }
+    if (tags.artBytes && tags.artBytes.length) {
+      const mime = asciiBytes(tags.artMime || "image/jpeg");
+      const pl = concatBytes([[0], mime, [0, 3, 0], tags.artBytes]);
+      parts.push(concatBytes([asciiBytes("APIC"), u32be(pl.length), [0,0], pl]));
+    }
+    if (pad > 0) parts.push(new Uint8Array(pad));
+    const body = concatBytes(parts);
+    const hdr = new Uint8Array(10); hdr.set(asciiBytes("ID3"), 0); hdr[3]=3; writeSynchsafe(body.length, hdr, 6);
+    return concatBytes([hdr, body]);
+  }
+  function readId3v1(u8) {
+    if (u8.length < 128) return null;
+    const s = u8.length - 128;
+    if (decLatin.decode(u8.subarray(s, s+3)) !== "TAG") return null;
+    const sl = (o, l) => decLatin.decode(u8.subarray(s+o, s+o+l)).replace(/\0/g,"").trim();
+    const hasTrk = u8[s+125] === 0 && u8[s+126] !== 0;
+    const t = emptyTags(); t.tagFormat = hasTrk ? "ID3v1.1" : "ID3v1";
+    t.title=sl(3,30); t.artist=sl(33,30); t.album=sl(63,30); t.year=sl(93,4);
+    t.comment=sl(97, hasTrk?28:30); if (hasTrk) t.trackNumber=String(u8[s+126]);
+    t.genre = ID3_GENRES[u8[s+127]] || "";
+    return t;
+  }
+
+  // ---------- FLAC Vorbis Comment & Picture ----------
+  function parseVorbisMap(u8, start) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let o = start; if (o + 8 > u8.length) return {};
+    const vLen = dv.getUint32(o, true); o += 4 + vLen;
+    if (o + 4 > u8.length) return {};
+    const cnt = dv.getUint32(o, true); o += 4;
+    const m = {};
+    for (let i=0; i<cnt && o+4<=u8.length; i++) {
+      const l = dv.getUint32(o, true); o += 4; if (o+l>u8.length) break;
+      const s = decUtf8.decode(u8.subarray(o, o+l)); o += l;
+      const eq = s.indexOf("="); if (eq > 0) m[s.slice(0,eq).toUpperCase()] = s.slice(eq+1);
+    }
+    return m;
+  }
+  function buildVorbisBytes(tags) {
+    const entries = [];
+    const add = (k, v) => { if (v && v.trim()) entries.push(`${k}=${v.trim()}`); };
+    add("TITLE",tags.title); add("ARTIST",tags.artist); add("ALBUM",tags.album);
+    add("ALBUMARTIST",tags.albumArtist); add("DATE",tags.year); add("TRACKNUMBER",tags.trackNumber);
+    add("TOTALTRACKS",tags.totalTracks); add("DISCNUMBER",tags.discNumber); add("TOTALDISCS",tags.totalDiscs);
+    add("GENRE",tags.genre); add("COMPOSER",tags.composer); add("ORGANIZATION",tags.publisher);
+    add("ISRC",tags.isrc); add("COMMENT",tags.comment);
+    const vendor = encUtf8.encode("TagSync Offline");
+    const parts = [u32le(vendor.length), vendor, u32le(entries.length)];
+    for (const e of entries) { const b = encUtf8.encode(e); parts.push(u32le(b.length), b); }
+    return concatBytes(parts);
+  }
+  function readFlac(u8) {
+    const t = emptyTags(); t.tagFormat = "FLAC Vorbis";
+    let o = 4;
+    while (o + 4 <= u8.length) {
+      const isLast = (u8[o] & 0x80) !== 0, type = u8[o] & 0x7F;
+      const len = (u8[o+1]<<16)|(u8[o+2]<<8)|u8[o+3]; o += 4;
+      if (o + len > u8.length) break;
+      if (type === 4) {
+        const m = parseVorbisMap(u8.subarray(o, o+len), 0);
+        t.title=m.TITLE||""; t.artist=m.ARTIST||""; t.album=m.ALBUM||""; t.albumArtist=m.ALBUMARTIST||"";
+        t.year=m.DATE||m.YEAR||""; [t.trackNumber,t.totalTracks]=parseSlash(m.TRACKNUMBER||"");
+        if (m.TOTALTRACKS) t.totalTracks=m.TOTALTRACKS;
+        [t.discNumber,t.totalDiscs]=parseSlash(m.DISCNUMBER||"");
+        if (m.TOTALDISCS) t.totalDiscs=m.TOTALDISCS;
+        t.genre=m.GENRE||""; t.composer=m.COMPOSER||""; t.publisher=m.ORGANIZATION||m.LABEL||"";
+        t.isrc=m.ISRC||""; t.comment=m.COMMENT||"";
+      } else if (type === 6 && len > 32 && !t.artBytes) {
+        const blk = u8.subarray(o, o+len), dv = new DataView(blk.buffer, blk.byteOffset, blk.byteLength);
+        const ml = dv.getUint32(4, false);
+        if (8 + ml + 4 <= blk.length) {
+          t.artMime = decLatin.decode(blk.subarray(8, 8+ml)) || "image/jpeg";
+          const dl = dv.getUint32(8+ml, false), p = 8+ml+4+dl+16;
+          if (p+4 <= blk.length) { const il = dv.getUint32(p, false); if (p+4+il <= blk.length) t.artBytes = blk.slice(p+4, p+4+il); }
+        }
+      }
+      o += len; if (isLast) break;
+    }
+    return t;
+  }
+  function writeFlac(u8, tags) {
+    const blocks = []; let o = 4;
+    while (o + 4 <= u8.length) {
+      const isLast = (u8[o]&0x80)!==0, type = u8[o]&0x7F;
+      const len = (u8[o+1]<<16)|(u8[o+2]<<8)|u8[o+3]; o += 4;
+      if (o + len > u8.length) break;
+      const skip = type===4 || type===1 || (type===6 && tags.artBytes);
+      if (!skip) blocks.push([type, u8.subarray(o, o+len)]);
+      o += len; if (isLast) break;
+    }
+    const streamEnd = o;
+    const streamInfo = blocks.filter(b => b[0]===0);
+    const others = blocks.filter(b => b[0]!==0);
+    const outBlocks = [...streamInfo, ...others, [4, buildVorbisBytes(tags)]];
+    if (tags.artBytes && tags.artBytes.length) {
+      const mime = asciiBytes(tags.artMime || "image/jpeg");
+      outBlocks.push([6, concatBytes([u32be(3), u32be(mime.length), mime, u32be(0), u32be(0), u32be(0), u32be(0), u32be(0), u32be(tags.artBytes.length), tags.artBytes])]);
+    }
+    outBlocks.push([1, new Uint8Array(512)]);
+    const parts = [asciiBytes("fLaC")];
+    outBlocks.forEach(([tp, data], i) => {
+      const h = new Uint8Array(4);
+      h[0] = (i === outBlocks.length - 1 ? 0x80 : 0) | tp;
+      h[1]=(data.length>>>16)&255; h[2]=(data.length>>>8)&255; h[3]=data.length&255;
+      parts.push(h, data);
+    });
+    parts.push(u8.subarray(streamEnd));
+    return concatBytes(parts);
+  }
+
+  // ---------- WAV (RIFF LIST INFO + embedded id3 ) ----------
+  function readWav(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let o = 12, id3 = null, info = {};
+    while (o + 8 <= u8.length) {
+      const id = decLatin.decode(u8.subarray(o, o+4)), sz = dv.getUint32(o+4, true), st = o+8, en = Math.min(u8.length, st+sz);
+      if (id.toLowerCase() === "id3 ") id3 = readId3v2(u8.subarray(st, en));
+      else if (id === "LIST" && en - st >= 4 && decLatin.decode(u8.subarray(st, st+4)) === "INFO") {
+        let p = st + 4;
+        while (p + 8 <= en) {
+          const sid = decLatin.decode(u8.subarray(p, p+4)), ssz = dv.getUint32(p+4, true);
+          info[sid] = decUtf8.decode(u8.subarray(p+8, Math.min(en, p+8+ssz))).replace(/\0/g,"").trim();
+          p += 8 + ssz + (ssz & 1);
+        }
+      }
+      o = st + sz + (sz & 1);
+    }
+    const t = id3 || emptyTags(); t.tagFormat = id3 ? "WAV INFO + ID3v2" : "RIFF INFO";
+    t.title = t.title || info.INAM || ""; t.artist = t.artist || info.IART || "";
+    t.album = t.album || info.IPRD || ""; t.year = t.year || info.ICRD || "";
+    t.genre = t.genre || info.IGNR || ""; t.trackNumber = t.trackNumber || info.ITRK || "";
+    t.composer = t.composer || info.IENG || ""; t.publisher = t.publisher || info.ICOP || "";
+    t.comment = t.comment || info.ICMT || "";
+    return t;
+  }
+  function writeWav(u8, tags) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const body = [asciiBytes("WAVE")];
+    const pushChunk = (id, data) => { body.push(asciiBytes(id), u32le(data.length), data); if (data.length & 1) body.push([0]); };
+    let o = 12;
+    while (o + 8 <= u8.length) {
+      const id = decLatin.decode(u8.subarray(o, o+4)), sz = dv.getUint32(o+4, true), st = o+8, en = Math.min(u8.length, st+sz);
+      const isInfo = id === "LIST" && en-st >= 4 && decLatin.decode(u8.subarray(st, st+4)) === "INFO";
+      if (id.toLowerCase() !== "id3 " && !isInfo) pushChunk(id, u8.subarray(st, en));
+      o = st + sz + (sz & 1);
+    }
+    const infoParts = [asciiBytes("INFO")];
+    const addInfo = (k, v) => { if (v && v.trim()) { const b = encUtf8.encode(v.trim()+"\0"); infoParts.push(asciiBytes(k), u32le(b.length), b); if (b.length&1) infoParts.push([0]); } };
+    addInfo("INAM",tags.title); addInfo("IART",tags.artist); addInfo("IPRD",tags.album); addInfo("ICRD",tags.year);
+    addInfo("IGNR",tags.genre); addInfo("ITRK",tags.trackNumber); addInfo("IENG",tags.composer); addInfo("ICOP",tags.publisher); addInfo("ICMT",tags.comment);
+    if (infoParts.length > 1) pushChunk("LIST", concatBytes(infoParts));
+    pushChunk("id3 ", buildId3v23(tags, 64));
+    const all = concatBytes(body);
+    return concatBytes([u8.subarray(0,4), u32le(all.length), all]);
+  }
+
+  // ---------- AIFF (ID3 chunk) ----------
+  function readAiff(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let o = 12;
+    while (o + 8 <= u8.length) {
+      const id = decLatin.decode(u8.subarray(o, o+4)), sz = dv.getUint32(o+4, false), st = o+8, en = Math.min(u8.length, st+sz);
+      if (id.toUpperCase() === "ID3 ") { const r = readId3v2(u8.subarray(st, en)); if (r) { r.tagFormat="AIFF ID3v2"; return r; } }
+      o = st + sz + (sz & 1);
+    }
+    const t = emptyTags(); t.tagFormat="AIFF"; return t;
+  }
+  function writeAiff(u8, tags) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const body = [u8.subarray(8,12)]; let o = 12;
+    while (o + 8 <= u8.length) {
+      const id = decLatin.decode(u8.subarray(o, o+4)), sz = dv.getUint32(o+4, false), st = o+8, en = Math.min(u8.length, st+sz);
+      if (id.toUpperCase() !== "ID3 ") { body.push(asciiBytes(id), u32be(en-st), u8.subarray(st, en)); if ((en-st)&1) body.push([0]); }
+      o = st + sz + (sz & 1);
+    }
+    const id3 = buildId3v23(tags, 64); body.push(asciiBytes("ID3 "), u32be(id3.length), id3); if (id3.length&1) body.push([0]);
+    const all = concatBytes(body);
+    return concatBytes([asciiBytes("FORM"), u32be(all.length), all]);
+  }
+
+  // ---------- MP4 / M4A iTunes Atoms ----------
+  const MP4_CONTAINERS = new Set(["moov","udta","trak","mdia","minf","stbl","edts","dinf"]);
+  function parseAtoms(u8, s, e) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), res = []; let o = s;
+    while (o + 8 <= e) {
+      let sz = dv.getUint32(o, false), hdr = 8; const type = decLatin.decode(u8.subarray(o+4, o+8));
+      if (sz === 0) sz = e - o; else if (sz === 1 && o + 16 <= e) { sz = Number(dv.getBigUint64(o+8, false)); hdr = 16; }
+      if (sz < hdr || o + sz > e) break;
+      res.push({ type, start: o, payload: o + hdr, end: o + sz }); o += sz;
+    }
+    return res;
+  }
+  function wrapAtom(type, pl) { return concatBytes([u32be(8 + pl.length), asciiBytes(type), pl]); }
+  function dataAtom(tCode, pl) { return wrapAtom("data", concatBytes([u32be(tCode), u32be(0), pl])); }
+  function readMp4(u8) {
+    const t = emptyTags(); t.tagFormat = "MP4 iTunes";
+    const moov = parseAtoms(u8, 0, u8.length).find(a => a.type === "moov"); if (!moov) return t;
+    const udta = parseAtoms(u8, moov.payload, moov.end).find(a => a.type === "udta"); if (!udta) return t;
+    const meta = parseAtoms(u8, udta.payload, udta.end).find(a => a.type === "meta"); if (!meta) return t;
+    const ilst = parseAtoms(u8, meta.payload + 4, meta.end).find(a => a.type === "ilst"); if (!ilst) return t;
+    for (const item of parseAtoms(u8, ilst.payload, ilst.end)) {
+      const ch = parseAtoms(u8, item.payload, item.end), d = ch.find(c => c.type === "data"); if (!d || d.end-d.payload<=8) continue;
+      const str = () => decUtf8.decode(u8.subarray(d.payload+8, d.end)).replace(/\0/g,"").trim();
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      if (item.type==="\u00a9nam") t.title=str(); else if (item.type==="\u00a9ART") t.artist=str();
+      else if (item.type==="\u00a9alb") t.album=str(); else if (item.type==="aART") t.albumArtist=str();
+      else if (item.type==="\u00a9day") t.year=str(); else if (item.type==="\u00a9gen") t.genre=str();
+      else if (item.type==="\u00a9wrt") t.composer=str(); else if (item.type==="\u00a9cmt") t.comment=str();
+      else if (item.type==="cprt") t.publisher=str();
+      else if (item.type==="trkn" && d.end-d.payload>=14) { t.trackNumber=String(dv.getUint16(d.payload+10,false)||""); t.totalTracks=String(dv.getUint16(d.payload+12,false)||""); }
+      else if (item.type==="disk" && d.end-d.payload>=14) { t.discNumber=String(dv.getUint16(d.payload+10,false)||""); t.totalDiscs=String(dv.getUint16(d.payload+12,false)||""); }
+      else if (item.type==="covr" && !t.artBytes) { t.artMime = dv.getUint32(d.payload,false)===14?"image/png":"image/jpeg"; t.artBytes = u8.slice(d.payload+8, d.end); }
+    }
+    return t;
+  }
+  function patchOffsets(moov, delta) {
+    const out = moov.slice(), dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
+    const walk = (s, e) => {
+      for (const a of parseAtoms(out, s, e)) {
+        if (a.type==="stco") {
+          const c = dv.getUint32(a.payload+4, false);
+          for (let i=0;i<c;i++) { const p=a.payload+8+i*4; if (p+4<=a.end) dv.setUint32(p, Math.max(0, dv.getUint32(p,false)+delta), false); }
+        } else if (a.type==="co64") {
+          const c = dv.getUint32(a.payload+4, false);
+          for (let i=0;i<c;i++) { const p=a.payload+8+i*8; if (p+8<=a.end) dv.setBigUint64(p, dv.getBigUint64(p,false)+BigInt(delta), false); }
+        } else if (MP4_CONTAINERS.has(a.type)) walk(a.payload, a.end);
+      }
+    };
+    walk(0, out.length); return out;
+  }
+  function writeMp4(u8, tags) {
+    const tops = parseAtoms(u8, 0, u8.length);
+    const moov = tops.find(a => a.type === "moov"), mdat = tops.find(a => a.type === "mdat");
+    if (!moov) throw new Error("Missing moov atom");
+    const items = [];
+    const addStr = (k, v) => { if (v && v.trim()) items.push(wrapAtom(k, dataAtom(1, encUtf8.encode(v.trim())))); };
+    addStr("\u00a9nam",tags.title); addStr("\u00a9ART",tags.artist); addStr("\u00a9alb",tags.album);
+    addStr("aART",tags.albumArtist); addStr("\u00a9day",tags.year); addStr("\u00a9gen",tags.genre);
+    addStr("\u00a9wrt",tags.composer); addStr("\u00a9cmt",tags.comment); addStr("cprt",tags.publisher);
+    if (tags.trackNumber||tags.totalTracks) {
+      const b = new Uint8Array(8), dv = new DataView(b.buffer); dv.setUint16(2,+tags.trackNumber||0,false); dv.setUint16(4,+tags.totalTracks||0,false);
+      items.push(wrapAtom("trkn", dataAtom(0, b)));
+    }
+    if (tags.discNumber||tags.totalDiscs) {
+      const b = new Uint8Array(6), dv = new DataView(b.buffer); dv.setUint16(2,+tags.discNumber||0,false); dv.setUint16(4,+tags.totalDiscs||0,false);
+      items.push(wrapAtom("disk", dataAtom(0, b)));
+    }
+    if (tags.artBytes && tags.artBytes.length) items.push(wrapAtom("covr", dataAtom(tags.artMime?.includes("png")?14:13, tags.artBytes)));
+    const ilst = wrapAtom("ilst", concatBytes(items));
+    const hdlr = wrapAtom("hdlr", concatBytes([new Uint8Array(8), asciiBytes("mdirappl"), new Uint8Array(9)]));
+    const meta = wrapAtom("meta", concatBytes([new Uint8Array(4), hdlr, ilst]));
+    const moovChildren = parseAtoms(u8, moov.payload, moov.end);
+    const oldUdta = moovChildren.find(a => a.type === "udta");
+    const udtaOther = oldUdta ? parseAtoms(u8, oldUdta.payload, oldUdta.end).filter(a => a.type !== "meta").map(a => u8.subarray(a.start, a.end)) : [];
+    const newUdta = wrapAtom("udta", concatBytes([...udtaOther, meta]));
+    const newMoovRaw = wrapAtom("moov", concatBytes([...moovChildren.filter(a => a.type !== "udta").map(a => u8.subarray(a.start, a.end)), newUdta]));
+    const delta = newMoovRaw.length - (moov.end - moov.start);
+    const finalMoov = (mdat && moov.start < mdat.start && delta !== 0) ? patchOffsets(newMoovRaw, delta) : newMoovRaw;
+    return concatBytes([u8.subarray(0, moov.start), finalMoov, u8.subarray(moov.end)]);
+  }
+
+  // ---------- Ogg Vorbis / Opus ----------
+  const OGG_CRC = new Int32Array(256);
+  for (let i=0;i<256;i++) { let r=i<<24; for (let j=0;j<8;j++) r=(r&0x80000000)?((r<<1)^0x04C11DB7):(r<<1); OGG_CRC[i]=r; }
+  function oggCrc(arr) { let c=0; for (let i=0;i<arr.length;i++) c=(c<<8)^OGG_CRC[((c>>>24)^arr[i])&255]; return c; }
+  function parseOggPages(u8) {
+    const pages = []; let o = 0;
+    while (o + 27 <= u8.length && decLatin.decode(u8.subarray(o,o+4))==="OggS") {
+      const segs = u8[o+26]; if (o+27+segs > u8.length) break;
+      let blen = 0; for (let i=0;i<segs;i++) blen += u8[o+27+i];
+      const end = o+27+segs+blen; if (end > u8.length) break;
+      const dv = new DataView(u8.buffer, u8.byteOffset+o, 27);
+      pages.push({ start: o, end, type: u8[o+5], serial: dv.getInt32(14,true), body: u8.subarray(o+27+segs, end) });
+      o = end;
+    }
+    return pages;
+  }
+  function readOgg(u8, fmt) {
+    const pages = parseOggPages(u8), t = emptyTags();
+    t.tagFormat = fmt === "OPUS" ? "OpusTags" : "Vorbis Comment";
+    if (pages.length < 2) return t;
+    const pkt = pages[1].body;
+    const pref = fmt === "OPUS" ? 8 : (pkt[0]===3 ? 7 : 0);
+    const m = parseVorbisMap(pkt, pref);
+    t.title=m.TITLE||""; t.artist=m.ARTIST||""; t.album=m.ALBUM||""; t.albumArtist=m.ALBUMARTIST||"";
+    t.year=m.DATE||m.YEAR||""; t.trackNumber=m.TRACKNUMBER||""; t.totalTracks=m.TOTALTRACKS||"";
+    t.discNumber=m.DISCNUMBER||""; t.totalDiscs=m.TOTALDISCS||""; t.genre=m.GENRE||"";
+    t.composer=m.COMPOSER||""; t.publisher=m.ORGANIZATION||m.LABEL||""; t.isrc=m.ISRC||""; t.comment=m.COMMENT||"";
+    return t;
+  }
+  function writeOgg(u8, fmt, tags) {
+    const pages = parseOggPages(u8); if (pages.length < 2) throw new Error("Invalid Ogg");
+    let endIdx = 1; while (endIdx < pages.length - 1 && (pages[endIdx+1].type & 1)) endIdx++;
+    const prefix = fmt === "OPUS" ? asciiBytes("OpusTags") : fmt === "OGG" ? concatBytes([[3], asciiBytes("vorbis")]) : new Uint8Array(0);
+    const pkt = concatBytes([prefix, buildVorbisBytes(tags), fmt === "OGG" ? [1] : []]);
+    const chunks = []; let off = 0, seq = 1;
+    while (off < pkt.length || seq === 1) {
+      const len = Math.min(pkt.length - off, 255 * 255);
+      const lace = []; let r = len; while (r >= 255) { lace.push(255); r -= 255; } lace.push(r);
+      const raw = new Uint8Array(27 + lace.length + len);
+      raw.set(asciiBytes("OggS"), 0); raw[5] = seq > 1 ? 1 : 0;
+      const dv = new DataView(raw.buffer); dv.setInt32(14, pages[0].serial, true); dv.setInt32(18, seq++, true);
+      raw[26] = lace.length; raw.set(lace, 27); raw.set(pkt.subarray(off, off+len), 27+lace.length);
+      dv.setInt32(22, oggCrc(raw), true); chunks.push(raw); off += len;
+    }
+    const tail = [];
+    for (let i = endIdx + 1; i < pages.length; i++) {
+      const r = u8.slice(pages[i].start, pages[i].end), dv = new DataView(r.buffer);
+      dv.setInt32(18, seq++, true); r[22]=r[23]=r[24]=r[25]=0; dv.setInt32(22, oggCrc(r), true);
+      tail.push(r);
+    }
+    return concatBytes([u8.subarray(pages[0].start, pages[0].end), ...chunks, ...tail]);
+  }
+
+  // ---------- APEv2 (APE / WV / MPC / Generic) & DSF ----------
+  function findApeFooter(u8) {
+    for (const p of [u8.length-32, u8.length-160]) {
+      if (p >= 0 && decLatin.decode(u8.subarray(p, p+8)) === "APETAGEX") return p;
+    }
+    return -1;
+  }
+  function readApe(u8) {
+    const f = findApeFooter(u8), t = emptyTags(); t.tagFormat = "APEv2";
+    if (f < 0) return null;
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const sz = dv.getUint32(f+12, true), cnt = dv.getUint32(f+16, true);
+    let p = f + 32 - sz; if (p < 0) return null;
+    const m = {};
+    for (let i=0;i<cnt && p+8<=f;i++) {
+      const vl = dv.getUint32(p, true); p += 8;
+      let ke = p; while (ke < f && u8[ke] !== 0) ke++;
+      const k = decLatin.decode(u8.subarray(p, ke)).toUpperCase();
+      m[k] = decUtf8.decode(u8.subarray(ke+1, ke+1+vl)).trim(); p = ke + 1 + vl;
+    }
+    t.title=m.TITLE||""; t.artist=m.ARTIST||""; t.album=m.ALBUM||""; t.albumArtist=m["ALBUM ARTIST"]||m.ALBUMARTIST||"";
+    t.year=m.YEAR||m.DATE||""; [t.trackNumber,t.totalTracks]=parseSlash(m.TRACK||"");
+    [t.discNumber,t.totalDiscs]=parseSlash(m.DISC||""); t.genre=m.GENRE||""; t.composer=m.COMPOSER||"";
+    t.publisher=m.LABEL||m.PUBLISHER||""; t.isrc=m.ISRC||""; t.comment=m.COMMENT||"";
+    return t;
+  }
+  function writeApe(u8, tags) {
+    let audioEnd = u8.length; const f = findApeFooter(u8);
+    if (f >= 0) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), sz = dv.getUint32(f+12, true);
+      const st = f + 32 - sz;
+      audioEnd = (st >= 32 && decLatin.decode(u8.subarray(st-32, st-24)) === "APETAGEX") ? st-32 : st;
+    }
+    const items = [];
+    const add = (k, v) => { if (v && v.trim()) { const b = encUtf8.encode(v.trim()); items.push(concatBytes([u32le(b.length), u32le(0), asciiBytes(k), [0], b])); } };
+    add("Title",tags.title); add("Artist",tags.artist); add("Album",tags.album); add("Album Artist",tags.albumArtist);
+    add("Year",tags.year); if (tags.trackNumber) add("Track", tags.totalTracks?`${tags.trackNumber}/${tags.totalTracks}`:tags.trackNumber);
+    if (tags.discNumber) add("Disc", tags.totalDiscs?`${tags.discNumber}/${tags.totalDiscs}`:tags.discNumber);
+    add("Genre",tags.genre); add("Composer",tags.composer); add("Label",tags.publisher); add("ISRC",tags.isrc); add("Comment",tags.comment);
+    const body = concatBytes(items), totalSz = body.length + 32;
+    const hf = (isH) => concatBytes([asciiBytes("APETAGEX"), u32le(2000), u32le(totalSz), u32le(items.length), u32le(isH?(1<<31)|(1<<29):(1<<31)), new Uint8Array(8)]);
+    return concatBytes([u8.subarray(0, audioEnd), hf(true), body, hf(false)]);
+  }
+  function readDsf(u8) {
+    if (u8.length < 28) return emptyTags();
+    const ptr = Number(new DataView(u8.buffer, u8.byteOffset+20, 8).getBigUint64(0, true));
+    const r = (ptr > 0 && ptr < u8.length) ? readId3v2(u8.subarray(ptr)) : null;
+    if (r) { r.tagFormat="DSF ID3v2"; return r; }
+    const t = emptyTags(); t.tagFormat="DSF"; return t;
+  }
+  function writeDsf(u8, tags) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const oldPtr = Number(dv.getBigUint64(20, true));
+    const end = (oldPtr >= 28 && oldPtr < u8.length) ? oldPtr : u8.length;
+    const id3 = buildId3v23(tags, 64), out = u8.slice(0, end), odv = new DataView(out.buffer);
+    odv.setBigUint64(12, BigInt(end + id3.length), true); odv.setBigUint64(20, BigInt(end), true);
+    return concatBytes([out, id3]);
+  }
+
+  function parseAudio(u8, name) {
+    const fmt = detectFormat(u8, name); let tags = null;
+    try {
+      if (fmt==="MP3"||fmt==="AAC") tags = readId3v2(u8) || readId3v1(u8) || readApe(u8);
+      else if (fmt==="FLAC") tags = readFlac(u8);
+      else if (fmt==="MP4") tags = readMp4(u8);
+      else if (fmt==="WAV") tags = readWav(u8);
+      else if (fmt==="AIFF") tags = readAiff(u8);
+      else if (fmt==="OGG"||fmt==="OPUS"||fmt==="SPEEX") tags = readOgg(u8, fmt);
+      else if (fmt==="DSF") tags = readDsf(u8);
+      else tags = readApe(u8) || readId3v2(u8) || readId3v1(u8);
+    } catch (_) {}
+    if (!tags) { tags = emptyTags(); tags.tagFormat = fmt; }
+    if (!tags.title) tags.title = name.replace(/\.[^.]+$/, "");
+    return { fmt, tags };
+  }
+  function writeAudio(u8, fmt, tags) {
+    if (fmt==="MP3"||fmt==="AAC") {
+      const has = u8.length>=10 && u8[0]===73 && u8[1]===68 && u8[2]===51;
+      const skip = has ? 10 + readSynchsafe(u8, 6) : 0;
+      return concatBytes([buildId3v23(tags, 256), u8.subarray(skip)]);
+    }
+    if (fmt==="FLAC") return writeFlac(u8, tags);
+    if (fmt==="MP4") return writeMp4(u8, tags);
+    if (fmt==="WAV") return writeWav(u8, tags);
+    if (fmt==="AIFF") return writeAiff(u8, tags);
+    if (fmt==="OGG"||fmt==="OPUS"||fmt==="SPEEX") return writeOgg(u8, fmt, tags);
+    if (fmt==="DSF") return writeDsf(u8, tags);
+    return writeApe(u8, tags);
+  }
+  function scoreTags(t) {
+    const checks = [t.title, t.artist, t.album, t.albumArtist, t.year, t.trackNumber, t.totalTracks, t.discNumber, t.genre, t.publisher, t.isrc, t.artBytes?.length];
+    const w = [14,14,12,8,8,8,6,4,8,4,4,10];
+    return checks.reduce((s, v, i) => s + (v ? w[i] : 0), 0);
+  }
+
+  async function ingestFiles(fileList) {
+    const files = Array.from(fileList);
+    for (const f of files) {
+      if (!f.size) continue;
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const { fmt, tags } = parseAudio(buf, f.name);
+      tracks.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2)}`, name: f.name, fmt, bytes: buf, tags, saved: false });
+    }
+    render();
+    toast(I18N[lang].indexed(files.length));
+  }
+
+  function applyLang() {
+    const d = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    $("langBtn").textContent = lang === "fa" ? "English" : "فارسی";
+    document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+    $("searchInput").placeholder = d.searchPh;
+    render();
+  }
+
+  function render() {
+    const d = I18N[lang], q = $("searchInput").value.trim().toLowerCase();
+    const list = tracks.filter(t => !q || t.name.toLowerCase().includes(q) || t.tags.title.toLowerCase().includes(q) || t.tags.artist.toLowerCase().includes(q) || t.fmt.toLowerCase().includes(q));
+    $("stTotal").textContent = tracks.length;
+    const avg = tracks.length ? Math.round(tracks.reduce((s,t)=>s+scoreTags(t.tags),0)/tracks.length) : 0;
+    $("stAvg").textContent = `${avg}%`;
+    $("stReady").textContent = tracks.filter(t => scoreTags(t.tags) < 90).length;
+    $("stSaved").textContent = savedCount;
+    $("heroHeading").textContent = tracks.length ? d.indexed(tracks.length) : d.ready;
+    $("auditAllBtn").disabled = !tracks.length;
+    $("exportAllBtn").disabled = !tracks.length;
+
+    const container = $("trackList"); container.innerHTML = "";
+    for (const t of list) {
+      const sc = scoreTags(t.tags), cls = sc>=90?"b-ok":sc>=60?"b-warn":"b-bad";
+      const el = document.createElement("div"); el.className = "track";
+      const coverUrl = t.tags.artBytes ? URL.createObjectURL(new Blob([t.tags.artBytes], { type: t.tags.artMime || "image/jpeg" })) : null;
+      el.innerHTML = `
+        ${coverUrl ? `<img class="cover" src="${coverUrl}" alt="" />` : `<div class="cover">${t.fmt}</div>`}
+        <div>
+          <div class="title">${esc(t.tags.title || t.name)}</div>
+          <div class="meta">${esc(t.tags.artist || "—")} · ${esc(t.tags.album || "—")} · ${esc(t.name)}</div>
+          <div class="badges">
+            <span class="badge b-fmt">${t.fmt}</span>
+            <span class="badge b-fmt">${esc(t.tags.tagFormat)}</span>
+            <span class="badge ${cls}">${sc}%</span>
+            ${t.saved ? `<span class="badge b-ok">SAVED</span>` : ""}
+          </div>
+        </div>
+        <div class="track-actions"><button class="primary" data-edit="${t.id}">${d.edit}</button></div>`;
+      container.appendChild(el);
+    }
+    container.querySelectorAll("[data-edit]").forEach(btn => btn.onclick = () => openEditor(btn.dataset.edit));
+  }
+  const esc = (s) => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function openEditor(id) {
+    const t = tracks.find(x => x.id === id); if (!t) return;
+    activeId = id; pendingCover = null;
+    $("edHeader").textContent = t.tags.title || t.name;
+    $("edFileMeta").textContent = `${t.name} · ${t.fmt} (${t.tags.tagFormat}) · ${(t.bytes.length/1048576).toFixed(2)} MB`;
+    const grid = $("edFields"); grid.innerHTML = "";
+    const labels = I18N[lang].fields;
+    for (const k of FIELD_KEYS) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<label>${labels[k]}</label><input type="text" id="fld_${k}" value="${esc(t.tags[k]||"")}" />`;
+      grid.appendChild(wrap);
+    }
+    $("edCandidates").innerHTML = "";
+    $("editorBg").classList.add("open");
+  }
+
+  async function lookupOnline(track) {
+    const term = `${track.tags.artist} ${track.tags.title}`.trim() || track.name.replace(/\.[^.]+$/, "");
+    const results = [];
+    try {
+      const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=5&term=${encodeURIComponent(term)}`);
+      if (r.ok) {
+        const j = await r.json();
+        (j.results || []).forEach(it => results.push({
+          source: "iTunes", title: it.trackName||"", artist: it.artistName||"", album: it.collectionName||"",
+          albumArtist: it.collectionArtistName||it.artistName||"", year: (it.releaseDate||"").slice(0,10),
+          trackNumber: it.trackNumber?String(it.trackNumber):"", totalTracks: it.trackCount?String(it.trackCount):"",
+          discNumber: it.discNumber?String(it.discNumber):"", totalDiscs: it.discCount?String(it.discCount):"",
+          genre: it.primaryGenreName||"", cover: (it.artworkUrl100||"").replace("100x100","600x600")
+        }));
+      }
+    } catch (_) {}
+    try {
+      const r = await fetch(`https://musicbrainz.org/ws/2/recording?fmt=json&limit=4&query=${encodeURIComponent(term)}`);
+      if (r.ok) {
+        const j = await r.json();
+        (j.recordings || []).forEach(rec => {
+          const rel = (rec.releases || [])[0];
+          results.push({
+            source: "MusicBrainz", title: rec.title||"", artist: (rec["artist-credit"]||[]).map(c=>c.name+(c.joinphrase||"")).join(""),
+            album: rel?.title||"", albumArtist: "", year: rel?.date||rec["first-release-date"]||"",
+            trackNumber: "", totalTracks: rel?.["track-count"]?String(rel["track-count"]):"",
+            genre: "", isrc: (rec.isrcs||[])[0]||""
+          });
+        });
+      }
+    } catch (_) {}
+    return results;
+  }
+
+  $("langBtn").onclick = () => { lang = lang === "en" ? "fa" : "en"; applyLang(); };
+  $("fileInput").onchange = (e) => ingestFiles(e.target.files);
+  $("folderInput").onchange = (e) => ingestFiles(e.target.files);
+  $("searchInput").oninput = render;
+  $("clearBtn").onclick = () => { tracks = []; render(); };
+  $("edClose").onclick = () => $("editorBg").classList.remove("open");
+
+  const dz = $("dropZone");
+  dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("over"); };
+  dz.ondragleave = () => dz.classList.remove("over");
+  dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("over"); ingestFiles(e.dataTransfer.files); };
+
+  $("edCoverInput").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    pendingCover = { bytes: new Uint8Array(await f.arrayBuffer()), mime: f.type || "image/jpeg" };
+    toast(`Cover selected: ${f.name}`);
+  };
+
+  $("edSearchBtn").onclick = async () => {
+    const t = tracks.find(x => x.id === activeId); if (!t) return;
+    const box = $("edCandidates"); box.innerHTML = `<div class="sub">${I18N[lang].searching}</div>`;
+    const cands = await lookupOnline({ ...t, tags: { ...t.tags, title: $("fld_title").value, artist: $("fld_artist").value } });
+    if (!cands.length) { box.innerHTML = `<div class="sub">${I18N[lang].noMatch}</div>`; return; }
+    box.innerHTML = "";
+    cands.forEach(c => {
+      const el = document.createElement("div"); el.className = "cand";
+      el.innerHTML = `<strong>${esc(c.title)} — ${esc(c.artist)}</strong> <span class="badge b-fmt">${c.source}</span><div class="sub">${esc(c.album)} ${c.year?`(${c.year})`:""} ${c.genre?`· ${esc(c.genre)}`:""}</div>`;
+      el.onclick = async () => {
+        for (const k of FIELD_KEYS) if (c[k]) $("fld_"+k).value = c[k];
+        if (c.cover) {
+          try { const img = await fetch(c.cover); if (img.ok) pendingCover = { bytes: new Uint8Array(await img.arrayBuffer()), mime: "image/jpeg" }; } catch (_) {}
+        }
+        toast(`Applied ${c.source} metadata`);
+      };
+      box.appendChild(el);
+    });
+  };
+
+  $("edSaveBtn").onclick = () => {
+    const t = tracks.find(x => x.id === activeId); if (!t) return;
+    const next = { ...t.tags };
+    for (const k of FIELD_KEYS) next[k] = $("fld_"+k).value.trim();
+    if (pendingCover) { next.artBytes = pendingCover.bytes; next.artMime = pendingCover.mime; }
+    try {
+      const updatedBytes = writeAudio(t.bytes, t.fmt, next);
+      t.bytes = updatedBytes; t.tags = next; t.saved = true; savedCount++;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([updatedBytes], { type: "application/octet-stream" }));
+      a.download = t.name; a.click();
+      $("editorBg").classList.remove("open");
+      render();
+      toast(I18N[lang].savedMsg(t.name));
+    } catch (err) {
+      toast("Error: " + err.message);
+    }
+  };
+
+  $("auditAllBtn").onclick = async () => {
+    toast(I18N[lang].searching);
+    for (const t of tracks) {
+      const cands = await lookupOnline(t);
+      const best = cands[0];
+      if (best) {
+        for (const k of FIELD_KEYS) if (!t.tags[k] && best[k]) t.tags[k] = best[k];
+      }
+    }
+    render();
+    toast("Batch audit finished — open any track to write & download updated file.");
+  };
+
+  $("exportAllBtn").onclick = () => {
+    const rows = tracks.map(t => `<tr><td>${esc(t.tags.title)}</td><td>${esc(t.tags.artist)}</td><td>${esc(t.tags.album)}</td><td>${t.fmt}</td><td>${scoreTags(t.tags)}%</td></tr>`).join("");
+    const html = `<!doctype html><html lang="${lang}" dir="${lang==="fa"?"rtl":"ltr"}"><head><meta charset="utf-8"><title>TagSync Report</title><style>body{background:#0b0e17;color:#f1f5f9;font-family:system-ui;padding:24px}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #2b3554;text-align:start}</style></head><body><h1>TagSync Library Report</h1><table><thead><tr><th>Title</th><th>Artist</th><th>Album</th><th>Format</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    a.download = "TagSync_Report.html"; a.click();
+  };
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
